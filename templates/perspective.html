@@ -1,0 +1,447 @@
+{% extends "base.html" %}
+
+{% block title %}Perspectiva Narrativa — Crônicas do Inevitável{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-950 flex items-center justify-center px-4">
+  <div class="w-full max-w-xl">
+
+    <!-- Logo -->
+    <div class="text-center mb-10">
+      <a href="/" class="text-yellow-700 hover:text-yellow-500 font-bold tracking-widest uppercase text-sm transition-colors">
+        ⚔ Crônicas do Inevitável
+      </a>
+    </div>
+
+    <!-- Card -->
+    <div class="bg-gray-900 border border-gray-800 rounded-2xl p-8">
+
+      <h1 class="text-xl font-bold text-yellow-500 mb-1">Perspectiva Narrativa</h1>
+      <p class="text-gray-400 text-sm mb-6 leading-relaxed">
+        O prólogo será escrito através dos olhos de quem?<br>
+        Escolha uma voz pré-definida ou escreva o nome de um personagem da sua premissa.
+      </p>
+
+      <!-- Premissa (exibição apenas) -->
+      <div class="bg-gray-800/60 border border-gray-700 rounded-xl px-4 py-3 mb-6 text-xs text-gray-400 italic leading-relaxed line-clamp-3">
+        "{{ premise }}"
+      </div>
+
+      <form method="POST" action="/story/start-confirmed" id="perspForm">
+        <input type="hidden" name="premise" value="{{ premise }}"/>
+        <input type="hidden" name="perspective" id="perspValue" value=""/>
+        <input type="hidden" name="author_style" id="authorValue" value="george_rr_martin"/>
+
+        <!-- Opções rápidas -->
+        <div class="grid gap-2 mb-5">
+          <button type="button" data-value="narrador onisciente"
+                  class="persp-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700
+                         hover:border-yellow-800 rounded-xl px-4 py-3 transition-all group">
+            <div class="flex items-start gap-3">
+              <span class="text-yellow-700 text-sm mt-0.5 shrink-0">📖</span>
+              <div>
+                <div class="text-gray-200 text-sm font-semibold">Narrador Onisciente</div>
+                <div class="text-gray-500 text-xs mt-0.5">Voz distante e épica, revela o mundo por completo.</div>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" data-value="narrador em 1a pessoa do protagonista"
+                  class="persp-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700
+                         hover:border-yellow-800 rounded-xl px-4 py-3 transition-all group">
+            <div class="flex items-start gap-3">
+              <span class="text-yellow-700 text-sm mt-0.5 shrink-0">🎭</span>
+              <div>
+                <div class="text-gray-200 text-sm font-semibold">Protagonista (1ª pessoa)</div>
+                <div class="text-gray-500 text-xs mt-0.5">A voz íntima do herói — seus pensamentos, medos e desejos.</div>
+              </div>
+            </div>
+          </button>
+
+          <button type="button" data-value="narrador em 3a pessoa com foco no protagonista"
+                  class="persp-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700
+                         hover:border-yellow-800 rounded-xl px-4 py-3 transition-all group">
+            <div class="flex items-start gap-3">
+              <span class="text-yellow-700 text-sm mt-0.5 shrink-0">👁</span>
+              <div>
+                <div class="text-gray-200 text-sm font-semibold">Protagonista (3ª pessoa próxima)</div>
+                <div class="text-gray-500 text-xs mt-0.5">Câmera colada no herói, acesso aos pensamentos internos.</div>
+              </div>
+            </div>
+          </button>
+        </div>
+
+        <!-- Campo livre -->
+        <div class="mb-6">
+          <label class="text-xs text-gray-500 uppercase tracking-widest mb-2 block">
+            Ou escreva o nome de um personagem:
+          </label>
+          <div class="flex gap-2">
+            <input type="text" id="customPersp" placeholder="ex: Kael, Lira, Rainha Ravenna…"
+                   class="flex-1 bg-gray-800 border border-gray-700 rounded-xl px-4 py-2.5
+                          text-gray-200 text-sm placeholder:text-gray-600
+                          focus:outline-none focus:border-yellow-700 transition-colors"/>
+            <button type="button" id="useCustomBtn"
+                    class="bg-yellow-900/50 hover:bg-yellow-800/60 border border-yellow-800
+                           text-yellow-400 text-sm px-4 rounded-xl transition-all">
+              Usar
+            </button>
+          </div>
+        </div>
+
+        <!-- Selected preview -->
+        <div id="selectedPreview" class="hidden mb-4 px-4 py-2.5 bg-yellow-950/40 border border-yellow-900
+                                         rounded-xl text-xs text-yellow-400">
+          Perspectiva selecionada: <span id="selectedLabel" class="font-semibold"></span>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- ESTILO NARRATIVO                                              -->
+        <!-- ============================================================ -->
+        <div class="border-t border-gray-800 pt-6 mb-6">
+          <h2 class="text-base font-bold text-yellow-500 mb-1">Estilo Narrativo</h2>
+          <p class="text-gray-500 text-xs mb-4">Qual autor inspira a voz do narrador?</p>
+
+          <!-- Fantasia e Épico -->
+          <div class="mb-4">
+            <div class="text-xs font-semibold uppercase tracking-widest text-yellow-800 mb-2">⚔ Fantasia e Épico</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="george_rr_martin">
+                <div class="text-gray-200 text-xs font-semibold">George R.R. Martin</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Low Fantasy · Realismo Brutal</div>
+              </button>
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="tolkien">
+                <div class="text-gray-200 text-xs font-semibold">J.R.R. Tolkien</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">High Fantasy · Épico Mitológico</div>
+              </button>
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="jk_rowling">
+                <div class="text-gray-200 text-xs font-semibold">J.K. Rowling</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Maravilhamento · Mistério</div>
+              </button>
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="brandon_sanderson">
+                <div class="text-gray-200 text-xs font-semibold">Brandon Sanderson</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Hard Magic · Fantasia Racional</div>
+              </button>
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="andrzej_sapkowski">
+                <div class="text-gray-200 text-xs font-semibold">Andrzej Sapkowski</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Contos de Fadas Sombrios</div>
+              </button>
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="terry_pratchett">
+                <div class="text-gray-200 text-xs font-semibold">Terry Pratchett</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Fantasia Satírica · Cômico</div>
+              </button>
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="robert_jordan">
+                <div class="text-gray-200 text-xs font-semibold">Robert Jordan</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Fantasia Épica · Profecia</div>
+              </button>
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="ursula_k_le_guin">
+                <div class="text-gray-200 text-xs font-semibold">Ursula K. Le Guin</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Fantasia Filosófica</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Terror, Mistério e Suspense -->
+          <div class="mb-4">
+            <div class="text-xs font-semibold uppercase tracking-widest text-red-800 mb-2">👁 Terror, Mistério e Suspense</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="stephen_king">
+                <div class="text-gray-200 text-xs font-semibold">Stephen King</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Terror Psicológico · Banal</div>
+              </button>
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="hp_lovecraft">
+                <div class="text-gray-200 text-xs font-semibold">H.P. Lovecraft</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Horror Cósmico · Inefável</div>
+              </button>
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="edgar_allan_poe">
+                <div class="text-gray-200 text-xs font-semibold">Edgar Allan Poe</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Horror Gótico · Melancolia</div>
+              </button>
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="bram_stoker">
+                <div class="text-gray-200 text-xs font-semibold">Bram Stoker</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Horror Epistolar · Sobrenatural</div>
+              </button>
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="mary_shelley">
+                <div class="text-gray-200 text-xs font-semibold">Mary Shelley</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Horror Romântico · Tragédia</div>
+              </button>
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="clive_barker">
+                <div class="text-gray-200 text-xs font-semibold">Clive Barker</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Body Horror · Fantasia Profana</div>
+              </button>
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="agatha_christie">
+                <div class="text-gray-200 text-xs font-semibold">Agatha Christie</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Mistério Analítico</div>
+              </button>
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="arthur_conan_doyle">
+                <div class="text-gray-200 text-xs font-semibold">Arthur Conan Doyle</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Dedução Vitoriana</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Ficção Científica -->
+          <div class="mb-4">
+            <div class="text-xs font-semibold uppercase tracking-widest text-blue-800 mb-2">🚀 Ficção Científica</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="isaac_asimov">
+                <div class="text-gray-200 text-xs font-semibold">Isaac Asimov</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Sci-Fi Lógico · Sistemas</div>
+              </button>
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="frank_herbert">
+                <div class="text-gray-200 text-xs font-semibold">Frank Herbert</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Sci-Fi Ecológico · Político</div>
+              </button>
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="philip_k_dick">
+                <div class="text-gray-200 text-xs font-semibold">Philip K. Dick</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Paranoia · Realidade Dúbia</div>
+              </button>
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="arthur_c_clarke">
+                <div class="text-gray-200 text-xs font-semibold">Arthur C. Clarke</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Hard Sci-Fi · Maravilhamento</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Realismo Mágico -->
+          <div class="mb-4">
+            <div class="text-xs font-semibold uppercase tracking-widest text-green-800 mb-2">🌿 Realismo Mágico e Latinos</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="gabriel_garcia_marquez">
+                <div class="text-gray-200 text-xs font-semibold">García Márquez</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Realismo Mágico · Tempo Elástico</div>
+              </button>
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="jorge_luis_borges">
+                <div class="text-gray-200 text-xs font-semibold">Jorge Luis Borges</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Labirinto Metafísico</div>
+              </button>
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="julio_cortazar">
+                <div class="text-gray-200 text-xs font-semibold">Julio Cortázar</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Surrealismo · Ruptura Onírica</div>
+              </button>
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="isabel_allende">
+                <div class="text-gray-200 text-xs font-semibold">Isabel Allende</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Memória Geracional</div>
+              </button>
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="juan_rulfo">
+                <div class="text-gray-200 text-xs font-semibold">Juan Rulfo</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Fantasmagórico · Árido</div>
+              </button>
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="carlos_ruiz_zafon">
+                <div class="text-gray-200 text-xs font-semibold">Carlos Ruiz Zafón</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Gótico Urbano · Paixão</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Literatura Portuguesa e Brasileira -->
+          <div class="mb-4">
+            <div class="text-xs font-semibold uppercase tracking-widest text-amber-700 mb-2">🇧🇷 Literatura Portuguesa e Brasileira</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="jose_saramago">
+                <div class="text-gray-200 text-xs font-semibold">José Saramago</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Fluxo · Crítica Social</div>
+              </button>
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="erico_verissimo">
+                <div class="text-gray-200 text-xs font-semibold">Érico Veríssimo</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Épico Humanista · Terra</div>
+              </button>
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="machado_de_assis">
+                <div class="text-gray-200 text-xs font-semibold">Machado de Assis</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Realismo Psicológico · Ironia</div>
+              </button>
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="guimaraes_rosa">
+                <div class="text-gray-200 text-xs font-semibold">Guimarães Rosa</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Sertão Épico · Invenção</div>
+              </button>
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="clarice_lispector">
+                <div class="text-gray-200 text-xs font-semibold">Clarice Lispector</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Introspeção · Epifania</div>
+              </button>
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="ariano_suassuna">
+                <div class="text-gray-200 text-xs font-semibold">Ariano Suassuna</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Picaresco · Cultura Popular</div>
+              </button>
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="raquel_de_queiroz">
+                <div class="text-gray-200 text-xs font-semibold">Rachel de Queiroz</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Realismo Seco · Resiliência</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Clássicos e Absurdismo -->
+          <div class="mb-4">
+            <div class="text-xs font-semibold uppercase tracking-widest text-purple-800 mb-2">📚 Clássicos e Absurdismo</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="franz_kafka">
+                <div class="text-gray-200 text-xs font-semibold">Franz Kafka</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Absurdismo Clínico</div>
+              </button>
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="fyodor_dostoevsky">
+                <div class="text-gray-200 text-xs font-semibold">Dostoiévski</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Tormento Moral · Psicológico</div>
+              </button>
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="victor_hugo">
+                <div class="text-gray-200 text-xs font-semibold">Victor Hugo</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Romantismo Grandioso · Social</div>
+              </button>
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="george_orwell">
+                <div class="text-gray-200 text-xs font-semibold">George Orwell</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Distopia · Clareza Política</div>
+              </button>
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="ernest_hemingway">
+                <div class="text-gray-200 text-xs font-semibold">Ernest Hemingway</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Teoria do Iceberg · Conciso</div>
+              </button>
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="jane_austen">
+                <div class="text-gray-200 text-xs font-semibold">Jane Austen</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Comédia de Costumes</div>
+              </button>
+              <button type="button" class="author-btn text-left bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-800 rounded-lg px-3 py-2 transition-all" data-value="haruki_murakami">
+                <div class="text-gray-200 text-xs font-semibold">Haruki Murakami</div>
+                <div class="text-gray-500 text-[10px] mt-0.5">Surrealismo Urbano · Solidão</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Preview do autor selecionado -->
+          <div id="authorPreview" class="hidden px-3 py-2 bg-yellow-950/40 border border-yellow-900 rounded-lg text-xs text-yellow-400">
+            Estilo: <span id="authorLabel" class="font-semibold"></span>
+            <span id="authorTagline" class="text-yellow-700 ml-1"></span>
+          </div>
+        </div>
+
+        <button type="submit" id="submitBtn" disabled
+                class="w-full bg-yellow-800 hover:bg-yellow-700 disabled:bg-gray-800 disabled:text-gray-600
+                       disabled:cursor-not-allowed text-yellow-100 font-bold py-3 rounded-xl
+                       text-sm uppercase tracking-widest transition-all">
+          Começar a História →
+        </button>
+      </form>
+
+      <div class="mt-4 text-center">
+        <a href="/" class="text-gray-600 hover:text-gray-400 text-xs transition-colors">← Voltar</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const perspValue = document.getElementById('perspValue');
+  const authorValue = document.getElementById('authorValue');
+  const submitBtn  = document.getElementById('submitBtn');
+  const preview    = document.getElementById('selectedPreview');
+  const label      = document.getElementById('selectedLabel');
+  const authorPreview = document.getElementById('authorPreview');
+  const authorLabel   = document.getElementById('authorLabel');
+  const authorTagline = document.getElementById('authorTagline');
+
+  // Author tagline map
+  const taglines = {
+    george_rr_martin: 'Low Fantasy · Realismo Brutal',
+    tolkien: 'High Fantasy · Épico Mitológico',
+    jk_rowling: 'Maravilhamento · Mistério',
+    brandon_sanderson: 'Hard Magic · Fantasia Racional',
+    andrzej_sapkowski: 'Contos de Fadas Sombrios',
+    terry_pratchett: 'Fantasia Satírica · Cômico',
+    robert_jordan: 'Fantasia Épica · Profecia',
+    ursula_k_le_guin: 'Fantasia Filosófica',
+    stephen_king: 'Terror Psicológico · Banal',
+    hp_lovecraft: 'Horror Cósmico · Inefável',
+    edgar_allan_poe: 'Horror Gótico · Melancolia',
+    bram_stoker: 'Horror Epistolar',
+    mary_shelley: 'Horror Romântico · Tragédia',
+    clive_barker: 'Body Horror · Profano',
+    agatha_christie: 'Mistério Analítico',
+    arthur_conan_doyle: 'Dedução Vitoriana',
+    isaac_asimov: 'Sci-Fi Lógico',
+    frank_herbert: 'Sci-Fi Ecológico',
+    philip_k_dick: 'Paranoia · Realidade Dúbia',
+    arthur_c_clarke: 'Hard Sci-Fi · Maravilhamento',
+    gabriel_garcia_marquez: 'Realismo Mágico',
+    jorge_luis_borges: 'Labirinto Metafísico',
+    julio_cortazar: 'Surrealismo',
+    isabel_allende: 'Memória Geracional',
+    juan_rulfo: 'Fantasmagórico · Árido',
+    carlos_ruiz_zafon: 'Gótico Urbano',
+    jose_saramago: 'Fluxo · Crítica Social',
+    erico_verissimo: 'Épico Humanista',
+    machado_de_assis: 'Realismo Psicológico',
+    guimaraes_rosa: 'Sertão Épico',
+    clarice_lispector: 'Introspeção · Epifania',
+    ariano_suassuna: 'Picaresco',
+    raquel_de_queiroz: 'Realismo Seco',
+    franz_kafka: 'Absurdismo Clínico',
+    fyodor_dostoevsky: 'Tormento Moral',
+    victor_hugo: 'Romantismo Grandioso',
+    george_orwell: 'Distopia',
+    ernest_hemingway: 'Teoria do Iceberg',
+    jane_austen: 'Comédia de Costumes',
+    haruki_murakami: 'Surrealismo Urbano',
+  };
+
+  function checkReady() {
+    submitBtn.disabled = !perspValue.value;
+  }
+
+  function selectPersp(value, display) {
+    perspValue.value = value;
+    label.textContent = display || value;
+    preview.classList.remove('hidden');
+    checkReady();
+    document.querySelectorAll('.persp-btn').forEach(b => {
+      b.classList.toggle('border-yellow-600', b.dataset.value === value);
+      b.classList.toggle('bg-yellow-950/30', b.dataset.value === value);
+    });
+  }
+
+  function selectAuthor(value, name) {
+    authorValue.value = value;
+    authorLabel.textContent = name;
+    authorTagline.textContent = '· ' + (taglines[value] || '');
+    authorPreview.classList.remove('hidden');
+    document.querySelectorAll('.author-btn').forEach(b => {
+      const active = b.dataset.value === value;
+      b.classList.toggle('border-yellow-600', active);
+      b.classList.toggle('bg-yellow-950/30', active);
+    });
+    checkReady();
+  }
+
+  // Default author highlight on load
+  selectAuthor('george_rr_martin', 'George R.R. Martin');
+
+  document.querySelectorAll('.persp-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById('customPersp').value = '';
+      selectPersp(btn.dataset.value, btn.querySelector('.text-gray-200').textContent);
+    });
+  });
+
+  document.querySelectorAll('.author-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectAuthor(btn.dataset.value, btn.querySelector('.text-gray-200').textContent);
+    });
+  });
+
+  document.getElementById('useCustomBtn').addEventListener('click', () => {
+    const v = document.getElementById('customPersp').value.trim();
+    if (!v) return;
+    document.querySelectorAll('.persp-btn').forEach(b => {
+      b.classList.remove('border-yellow-600', 'bg-yellow-950/30');
+    });
+    selectPersp('perspectiva de ' + v, v);
+  });
+
+  document.getElementById('customPersp').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); document.getElementById('useCustomBtn').click(); }
+  });
+
+  document.getElementById('perspForm').addEventListener('submit', function() {
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Gerando prólogo…';
+  });
+})();
+</script>
+{% endblock %}

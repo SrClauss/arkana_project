@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}Crônicas do Inevitável{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Palatino Linotype"', 'Palatino', 'Georgia', 'serif'],
+          },
+          colors: {
+            parchment: '#e8d5b0',
+            ink: '#2c1a0e',
+            blood: '#7d1a1a',
+            stone: '#4a4a5a',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: "Palatino Linotype", Palatino, Georgia, serif; }
+    .prose-fantasy { color: #c9b47a; line-height: 1.8; }
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: #1a1a2e; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #4a3a2a; border-radius: 3px; }
+  </style>
+</head>
+<body class="bg-gray-950 text-gray-200 min-h-screen">
+  {% block content %}{% endblock %}
+</body>
+</html>

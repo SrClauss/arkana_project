@@ -1,0 +1,26 @@
+[package]
+name = "dnd"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+surrealdb = { version = "2.0", features = ["kv-rocksdb", "kv-mem"] }
+tokio = { version = "1", features = ["full"] }
+anyhow = "1.0"
+async-trait = "0.1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# Web
+axum = { version = "0.8", features = ["form", "macros"] }
+tower-http = { version = "0.6", features = ["fs", "trace"] }
+tera = "1"
+
+# HTTP client para Gemini
+reqwest = { version = "0.12", features = ["json"] }
+
+# Utilitarios
+dotenvy = "0.15"
+uuid = { version = "1", features = ["v4"] }

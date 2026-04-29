@@ -1,0 +1,351 @@
+{% extends "base.html" %}
+
+{% block title %}Crônicas do Inevitável{% endblock %}
+
+{% block content %}
+<div class="flex h-screen overflow-hidden bg-gray-950">
+
+  <!-- ═══════════════════════ SIDEBAR ═══════════════════════ -->
+  <aside class="flex flex-col w-72 min-w-[272px] bg-gray-900 border-r border-gray-800 shrink-0">
+
+    <!-- Logo -->
+    <div class="px-4 pt-5 pb-3">
+      <div class="flex items-center gap-2 mb-0.5">
+        <span class="text-yellow-700 text-lg">⚔</span>
+        <span class="text-yellow-600 font-bold tracking-widest uppercase text-xs">Crônicas do Inevitável</span>
+      </div>
+      <p class="text-gray-600 text-xs pl-6">Narrativas com IA</p>
+    </div>
+
+    <!-- Botão Nova história -->
+    <div class="px-3 pb-3">
+      <button onclick="focusNewStory()"
+              class="w-full flex items-center gap-2 bg-yellow-900/25 hover:bg-yellow-800/35
+                     border border-yellow-800/40 hover:border-yellow-700/60
+                     text-yellow-500 hover:text-yellow-400 font-semibold
+                     py-2.5 px-4 rounded-xl transition-all text-sm">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+        </svg>
+        Nova história
+      </button>
+    </div>
+
+    <div class="mx-4 mb-2 h-px bg-gray-800"></div>
+
+    <!-- Lista de histórias -->
+    <div class="flex-1 overflow-y-auto scrollbar-thin px-2 pb-4">
+      {% if has_stories %}
+        <p class="text-gray-600 text-xs uppercase tracking-widest px-2 mb-2 mt-1">Histórias</p>
+        {% for story in stories %}
+        <div class="story-item group relative flex items-center rounded-xl px-2 py-2 mb-0.5
+                    hover:bg-gray-800/70 transition-colors">
+
+          <!-- ícone -->
+          <div class="shrink-0 w-8 h-8 rounded-lg bg-gray-800 flex items-center justify-center mr-2.5 text-sm cursor-pointer"
+               onclick="window.location='/story/{{ story.chain_id }}'">
+            {% if story.has_prologue %}📖{% else %}⚡{% endif %}
+          </div>
+
+          <!-- texto -->
+          <div class="flex-1 min-w-0 cursor-pointer" onclick="window.location='/story/{{ story.chain_id }}'">
+            <p class="text-gray-200 text-sm font-medium truncate leading-tight">{{ story.title }}</p>
+            {% if story.summary %}
+            <p class="text-gray-500 text-xs truncate mt-0.5">{{ story.summary }}</p>
+            {% else %}
+            <p class="text-gray-600 text-xs truncate mt-0.5 italic">Sem resumo</p>
+            {% endif %}
+          </div>
+
+          <!-- botão "⋯" — aparece no hover -->
+          <button onclick="toggleMenu(event, '{{ story.chain_id }}')"
+                  class="shrink-0 opacity-0 group-hover:opacity-100 w-7 h-7
+                         flex items-center justify-center rounded-lg hover:bg-gray-700
+                         text-gray-400 hover:text-gray-200 transition-all ml-1 text-xs font-bold pb-1">
+            ···
+          </button>
+
+          <!-- Dropdown menu -->
+          <div id="menu-{{ story.chain_id }}"
+               class="story-dropdown hidden absolute right-2 top-10 z-50 w-44
+                      bg-gray-800 border border-gray-700 rounded-xl shadow-2xl overflow-hidden py-1">
+            <a href="/story/{{ story.chain_id }}"
+               class="flex items-center gap-2.5 px-3 py-2 text-sm text-gray-200 hover:bg-gray-700/80 transition-colors">
+              <span>▶</span> Continuar
+            </a>
+            <button onclick="showSummary('{{ story.chain_id }}', {{ story.title | json_encode }}, {{ story.summary | default(value='') | json_encode }}, {{ story.tags | json_encode }})"
+                    class="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-gray-200 hover:bg-gray-700/80 transition-colors">
+              <span>📋</span> Ver resumo
+            </button>
+            <div class="h-px bg-gray-700 mx-2 my-1"></div>
+            <button onclick="confirmDelete('{{ story.chain_id }}', {{ story.title | json_encode }})"
+                    class="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-red-400 hover:bg-red-900/25 transition-colors">
+              <span>🗑</span> Apagar
+            </button>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="px-4 py-10 text-center">
+          <p class="text-gray-600 text-sm">Nenhuma história ainda.</p>
+          <p class="text-gray-700 text-xs mt-1 italic">Comece uma nova →</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Rodapé sidebar -->
+    <div class="px-4 py-3 border-t border-gray-800">
+      <p class="text-gray-700 text-xs">Gemini 2.5 · SurrealDB · Rust</p>
+    </div>
+  </aside>
+
+  <!-- ═══════════════════════ ÁREA PRINCIPAL ═══════════════════════ -->
+  <main class="flex-1 flex flex-col overflow-hidden">
+
+    <!-- Conteúdo centralizado -->
+    <div class="flex-1 flex flex-col items-center justify-center px-6 pb-10 overflow-y-auto">
+
+      <!-- Título central -->
+      <div class="text-center mb-10">
+        <h1 class="text-4xl font-bold text-yellow-700 tracking-widest uppercase mb-3">
+          Qual é o teu destino?
+        </h1>
+        <p class="text-gray-500 text-sm italic max-w-md">
+          Descreva a premissa. Um personagem, um lugar, um conflito —
+          o mestre das narrativas fará o resto.
+        </p>
+      </div>
+
+      <!-- Input estilo Gemini -->
+      <div class="w-full max-w-2xl">
+        <form method="POST" action="/story/start" id="startForm">
+          <div class="relative bg-gray-900 border border-gray-700 hover:border-gray-600
+                      focus-within:border-yellow-700/70 rounded-2xl transition-colors shadow-xl">
+            <textarea
+              name="premise"
+              id="premise"
+              rows="4"
+              required
+              autofocus
+              placeholder="Ex: Uma feiticeira renegada busca os fragmentos de um tomo proibido nos confins do Império Cinza. Cada fragmento carrega uma maldição diferente…"
+              class="w-full bg-transparent px-5 pt-4 pb-14 text-gray-100 placeholder-gray-600
+                     resize-none focus:outline-none text-sm leading-relaxed"
+              onkeydown="handleKey(event)"
+            ></textarea>
+
+            <!-- Barra inferior do input -->
+            <div class="absolute bottom-0 left-0 right-0 flex items-center justify-between px-4 pb-3">
+              <span class="text-gray-700 text-xs" id="charCount">0 / 800</span>
+              <button type="submit" id="submitBtn"
+                      class="flex items-center gap-2 bg-yellow-800 hover:bg-yellow-700
+                             disabled:opacity-30 disabled:cursor-not-allowed
+                             text-yellow-100 font-semibold py-2 px-5 rounded-xl transition-colors text-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"/>
+                </svg>
+                Iniciar
+              </button>
+            </div>
+          </div>
+          <p class="text-center text-gray-700 text-xs mt-2.5">
+            <kbd class="bg-gray-800 px-1.5 py-0.5 rounded text-gray-500 text-xs">Enter</kbd> para iniciar ·
+            <kbd class="bg-gray-800 px-1.5 py-0.5 rounded text-gray-500 text-xs">Shift+Enter</kbd> para nova linha
+          </p>
+        </form>
+
+        <!-- Loading -->
+        <div id="loading" class="hidden mt-6 flex flex-col items-center gap-2">
+          <div class="inline-flex items-center gap-3 text-yellow-600">
+            <svg class="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+            </svg>
+            <span class="italic text-sm">O mestre das histórias está tecendo o prólogo…</span>
+          </div>
+          <p class="text-gray-600 text-xs">A geração pode levar até 30 segundos</p>
+        </div>
+      </div>
+
+      <!-- Sugestões rápidas -->
+      <div class="mt-7 flex flex-wrap gap-2 justify-center max-w-2xl">
+        {% set suggestions = [
+          "Um cavaleiro sem nome acorda num campo de batalha que não reconhece",
+          "Uma alquimista descobre que sua mestra era espiã do Império",
+          "Ladrão contratado para roubar descobre que o alvo é seu próprio passado"
+        ] %}
+        {% for s in suggestions %}
+        <button onclick="setSuggestion(this.dataset.text)" data-text="{{ s }}"
+                class="bg-gray-900/70 border border-gray-800 hover:border-yellow-800/50
+                       hover:bg-gray-900 text-gray-500 hover:text-gray-300
+                       text-xs px-3 py-2 rounded-xl transition-all text-left max-w-xs">
+          {{ s }}
+        </button>
+        {% endfor %}
+      </div>
+
+    </div>
+  </main>
+</div><!-- fim flex h-screen -->
+
+<!-- ═══════════════════════ MODAL RESUMO ═══════════════════════ -->
+<div id="summaryModal"
+     class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm"
+     onclick="closeSummaryOnBackdrop(event)">
+  <div class="bg-gray-900 border border-yellow-900/50 rounded-2xl shadow-2xl w-full max-w-lg mx-4 p-6">
+    <div class="flex items-start justify-between mb-4">
+      <div>
+        <h2 id="modalTitle" class="text-yellow-500 font-bold text-xl mb-2">Título</h2>
+        <div id="modalTags" class="flex flex-wrap gap-1"></div>
+      </div>
+      <button onclick="document.getElementById('summaryModal').classList.add('hidden')"
+              class="text-gray-600 hover:text-gray-300 text-2xl leading-none shrink-0 ml-4 mt-1">✕</button>
+    </div>
+    <div class="h-px bg-gray-800 mb-4"></div>
+    <p id="modalSummary" class="text-gray-300 text-sm leading-relaxed italic min-h-[4rem]"></p>
+    <div class="mt-6 flex gap-2 justify-end">
+      <button onclick="document.getElementById('summaryModal').classList.add('hidden')"
+              class="text-gray-500 hover:text-gray-300 text-sm px-4 py-2 rounded-xl transition-colors border border-gray-800 hover:border-gray-700">
+        Fechar
+      </button>
+      <a id="modalContinue" href="#"
+         class="bg-yellow-800 hover:bg-yellow-700 text-yellow-100 text-sm font-semibold
+                px-5 py-2 rounded-xl transition-colors">
+        Continuar →
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ MODAL CONFIRMAR DELETE ═══════════════════════ -->
+<div id="deleteModal"
+     class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm"
+     onclick="closeDeleteOnBackdrop(event)">
+  <div class="bg-gray-900 border border-red-900/50 rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6">
+    <h2 class="text-red-400 font-bold text-lg mb-2">Apagar história?</h2>
+    <p class="text-gray-400 text-sm mb-1">Esta ação é permanente e não pode ser desfeita.</p>
+    <p class="text-gray-200 text-sm font-semibold mb-6" id="deleteTitle"></p>
+    <div class="flex gap-2 justify-end">
+      <button onclick="document.getElementById('deleteModal').classList.add('hidden')"
+              class="text-gray-500 hover:text-gray-300 text-sm px-4 py-2 rounded-xl transition-colors border border-gray-800 hover:border-gray-700">
+        Cancelar
+      </button>
+      <form id="deleteForm" method="POST" action="" class="inline">
+        <button type="submit"
+                class="bg-red-800 hover:bg-red-700 text-red-100 text-sm font-semibold
+                       px-5 py-2 rounded-xl transition-colors">
+          Apagar
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── Contador de chars e Enter para submit
+  const textarea = document.getElementById('premise');
+  const charCount = document.getElementById('charCount');
+  textarea.addEventListener('input', () => {
+    charCount.textContent = textarea.value.length + ' / 800';
+  });
+
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      if (textarea.value.trim().length > 0) {
+        document.getElementById('startForm').requestSubmit();
+      }
+    }
+  }
+
+  document.getElementById('startForm').addEventListener('submit', function () {
+    document.getElementById('submitBtn').disabled = true;
+    document.getElementById('loading').classList.remove('hidden');
+  });
+
+  function focusNewStory() {
+    textarea.focus();
+    textarea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function setSuggestion(text) {
+    textarea.value = text;
+    charCount.textContent = text.length + ' / 800';
+    textarea.focus();
+  }
+
+  // ── Menus dropdown
+  let openMenuId = null;
+
+  function toggleMenu(e, id) {
+    e.stopPropagation();
+    if (openMenuId && openMenuId !== id) {
+      const prev = document.getElementById('menu-' + openMenuId);
+      if (prev) prev.classList.add('hidden');
+    }
+    const menu = document.getElementById('menu-' + id);
+    menu.classList.toggle('hidden');
+    openMenuId = menu.classList.contains('hidden') ? null : id;
+  }
+
+  document.addEventListener('click', () => {
+    if (openMenuId) {
+      const menu = document.getElementById('menu-' + openMenuId);
+      if (menu) menu.classList.add('hidden');
+      openMenuId = null;
+    }
+  });
+
+  function closeAllMenus() {
+    document.querySelectorAll('.story-dropdown').forEach(m => m.classList.add('hidden'));
+    openMenuId = null;
+  }
+
+  // ── Modal resumo
+  function showSummary(chainId, title, summary, tags) {
+    closeAllMenus();
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalSummary').textContent =
+      summary ? summary : 'Nenhum resumo disponível para esta história.';
+    document.getElementById('modalContinue').href = '/story/' + chainId;
+
+    const tagsEl = document.getElementById('modalTags');
+    tagsEl.innerHTML = '';
+    (tags || []).forEach(tag => {
+      const span = document.createElement('span');
+      span.className = 'text-xs bg-yellow-900/40 text-yellow-600 px-2 py-0.5 rounded-full border border-yellow-800/50 mr-1 mb-1';
+      span.textContent = tag;
+      tagsEl.appendChild(span);
+    });
+
+    document.getElementById('summaryModal').classList.remove('hidden');
+  }
+
+  function closeSummaryOnBackdrop(e) {
+    if (e.target === document.getElementById('summaryModal'))
+      document.getElementById('summaryModal').classList.add('hidden');
+  }
+
+  // ── Modal delete
+  function confirmDelete(chainId, title) {
+    closeAllMenus();
+    document.getElementById('deleteTitle').textContent = '"' + title + '"';
+    document.getElementById('deleteForm').action = '/story/' + chainId + '/delete';
+    document.getElementById('deleteModal').classList.remove('hidden');
+  }
+
+  function closeDeleteOnBackdrop(e) {
+    if (e.target === document.getElementById('deleteModal'))
+      document.getElementById('deleteModal').classList.add('hidden');
+  }
+
+  // Fechar com Escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      document.getElementById('summaryModal').classList.add('hidden');
+      document.getElementById('deleteModal').classList.add('hidden');
+      closeAllMenus();
+    }
+  });
+</script>
+{% endblock %}
+
